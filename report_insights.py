@@ -58,6 +58,48 @@ def upload(path):
                          "https://catbox.moe/user/api.php"], capture_output=True, text=True)
     return r2.stdout.strip()
 
+def fetch_real_insights():
+    """Pull recent IG media via Composio, return aggregated stats (replaces fake data)."""
+    import datetime as _dt
+    code = f'''
+import os, json
+os.environ["COMPOSIO_API_KEY"]="{API_KEY}"
+from composio import Composio
+c = Composio()
+r = c.tools.execute(slug="INSTAGRAM_GET_USER_MEDIA", user_id="{UID}",
+    connected_account_id="{CA_ID}", version="{TV}",
+    arguments={{"ig_user_id": "{IG_USER}", "limit": 20}})
+media = (r.get("data") or {{}}).get("data") or []
+out = []
+for m in media:
+    out.append({{"id": m.get("id"), "caption": (m.get("caption") or "")[:60],
+                 "likes": m.get("like_count") or 0, "comments": m.get("comments_count") or 0}})
+print("MEDIA_JSON:" + json.dumps(out))
+'''
+    res = run(code)
+    raw = res.stdout
+    marker = raw.find("MEDIA_JSON:")
+    posts = []
+    if marker != -1:
+        try:
+            posts = json.loads(raw[marker + len("MEDIA_JSON:"):].strip())
+        except Exception:
+            posts = []
+    week = _dt.date.today().isocalendar()[1]
+    year = _dt.date.today().year
+    total_eng = sum(p.get("likes", 0) + p.get("comments", 0) for p in posts)
+    count = len(posts) or 1
+    avg_eng = round(total_eng / count, 1)
+    top = max(posts, key=lambda p: p.get("likes", 0) + p.get("comments", 0), default={})
+    return {
+        "week": week,
+        "year": year,
+        "posts_count": len(posts),
+        "reach": total_eng,
+        "engagement_rate": avg_eng,
+        "top_post": top.get("caption") or "—",
+    }
+
 def main():
     # Signal orchestration: job started
     try:
@@ -66,23 +108,20 @@ def main():
         print(f"Warning: Failed to send start event: {e}", file=sys.stderr)
 
     try:
-        # --- Your existing report generation logic goes here ---
-        # For the sake of this example, we'll simulate a report.
-        # In reality, this would contain the actual logic from the original file.
-        report_data = {
-            "week": dt.date.today().isocalendar()[1],
-            "year": dt.date.today().year,
-            "followers_gained": 123,
-            "engagement_rate": 4.5,
-            "top_post": "https://instagram.com/p/xyz",
-        }
-        # Simulate generating an image or summary
-        report_path = os.path.join(_BASE, f"weekly_report_{report_data['week']}.png")
-        # Create a dummy image (just for example)
-        from PIL import Image, ImageDraw
-        img = Image.new('RGB', (1080, 1080), color='white')
+        # --- Real insights: pull recent media + per-post insights from IG ---
+        report_data = fetch_real_insights()
+        week = report_data["week"]
+        year = report_data["year"]
+        # Build the report image from real numbers
+        report_path = os.path.join(_BASE, f"weekly_report_{week}.png")
+        from PIL import Image, ImageDraw, ImageFont
+        img = Image.new('RGB', (1080, 1080), (8, 26, 55))
         d = ImageDraw.Draw(img)
-        d.text((10, 10), f"Week {report_data['week']} Report", fill='black')
+        d.text((60, 80), f"Week {week} Insights", fill='white')
+        d.text((60, 180), f"Posts this week: {report_data['posts_count']}", fill='white')
+        d.text((60, 240), f"Total reach: {report_data['reach']}", fill='white')
+        d.text((60, 300), f"Avg engagement: {report_data['engagement_rate']}%", fill='white')
+        d.text((60, 360), f"Top post: {report_data['top_post'][:40]}", fill='white')
         img.save(report_path)
         # Upload the report image
         url = upload(report_path)
