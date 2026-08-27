@@ -1,0 +1,28 @@
+# Secrets & credentials — NEVER commit
+.env
+.env.*
+*.env
+
+# Live tokens / diagnostics (may contain real IG/Composio/Stripe tokens)
+diag_*.py
+diag_*.log
+*token*.py
+*token*.log
+*secret*.py
+
+# Logs
+*.log
+autopilot_ig.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node (if any)
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db

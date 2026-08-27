@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1080px; height:1350px; }
+  body {
+    background:#0d0d0d;
+    color:#f2f2f2;
+    font-family:'Helvetica Neue',Arial,sans-serif;
+    position:relative;
+    overflow:hidden;
+  }
+  /* GRID SYSTEM overlay: 36px cells */
+  .grid {
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.045) 1px, transparent 1px);
+    background-size:36px 36px;
+    pointer-events:none;
+  }
+  .accent { color:#ff4d2e; }
+  .frame { position:absolute; inset:48px; border:2px solid rgba(255,255,255,0.10); }
+
+  .topbar {
+    position:absolute; top:48px; left:48px; right:48px;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:18px 26px;
+    border:2px solid rgba(255,255,255,0.10);
+    background:rgba(255,255,255,0.02);
+  }
+  .tag {
+    font-size:20px; letter-spacing:6px; text-transform:uppercase;
+    color:#ff4d2e; font-weight:700;
+  }
+  .date {
+    font-size:18px; letter-spacing:3px; color:rgba(242,242,242,0.55);
+    text-transform:uppercase;
+  }
+
+  .kicker {
+    position:absolute; top:210px; left:74px;
+    font-size:22px; letter-spacing:5px; text-transform:uppercase;
+    color:rgba(242,242,242,0.5);
+  }
+  .headline {
+    position:absolute; top:270px; left:74px; right:74px;
+    font-size:84px; line-height:1.04; font-weight:800; letter-spacing:-1px;
+  }
+  .rule {
+    position:absolute; top:560px; left:74px;
+    width:140px; height:6px; background:#ff4d2e;
+  }
+  .body {
+    position:absolute; top:610px; left:74px; right:74px;
+    font-size:30px; line-height:1.5; color:rgba(242,242,242,0.82);
+    font-weight:400;
+  }
+
+  .bottombar {
+    position:absolute; bottom:48px; left:48px; right:48px;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:20px 26px;
+    border:2px solid rgba(255,255,255,0.10);
+    background:rgba(255,255,255,0.02);
+  }
+  .brand { font-size:20px; letter-spacing:3px; font-weight:700; }
+  .handle { font-size:18px; letter-spacing:2px; color:rgba(242,242,242,0.5); }
+  .num {
+    position:absolute; bottom:170px; right:74px;
+    font-size:160px; font-weight:800; color:rgba(255,77,46,0.14);
+    line-height:1;
+  }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="frame"></div>
+
+  <div class="topbar">
+    <span class="tag">Daily Leadership</span>
+    <span class="date">Day 001</span>
+  </div>
+
+  <div class="kicker">The Manager's Edge</div>
+  <div class="headline">Delegate the <span class="accent">outcome</span>,<br>not just the task.</div>
+  <div class="rule"></div>
+  <div class="body">
+    Handing someone work isn't delegation. Trust them with the <span class="accent">result</span>,
+    give context and guardrails, then step back. A team that owns outcomes
+    grows faster than a team that waits for instructions.
+  </div>
+
+  <div class="num">01</div>
+
+  <div class="bottombar">
+    <span class="brand">LEAD<span class="accent">//</span>DAILY</span>
+    <span class="handle">@yourhandle</span>
+  </div>
+</body>
+</html>

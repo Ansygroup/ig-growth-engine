@@ -1,0 +1,132 @@
+asyncapi: 3.0.0
+info:
+  title: Instagram Growth Engine Workflow
+  version: 1.0.0
+  description: |
+    AsyncAPI document describing the events for the Instagram growth engine.
+    This includes the daily publishing job and weekly insights report.
+servers:
+  local:
+    host: 127.0.0.1:3001
+    protocol: ws
+    pathname: /ws
+channels:
+  ws:
+    address: /ws
+    messages:
+      ServerMessage:
+        $ref: '#/components/messages/ServerMessage'
+      ClientMessage:
+        $ref: '#/components/messages/ClientMessage'
+components:
+  messages:
+    ServerMessage:
+      description: Server-to-client message
+      payload:
+        $ref: '#/components/schemas/ServerMessage'
+    ClientMessage:
+      description: Client-to-server message
+      payload:
+        $ref: '#/components/schemas/ClientMessage'
+  schemas:
+    # Top level discriminated unions
+    ServerMessage:
+      oneOf:
+        - $ref: '#/components/schemas/PublishDayStarted'
+        - $ref: '#/components/schemas/PublishDayCompleted'
+        - $ref: '#/components/schemas/PublishDayFailed'
+        - $ref: '#/components/schemas/ReportStarted'
+        - $ref: '#/components/schemas/ReportCompleted'
+        - $ref: '#/components/schemas/ReportFailed'
+        - $ref: '#/components/schemas/Error'
+      discriminator:
+        propertyName: type
+    ClientMessage:
+      oneOf:
+        - $ref: '#/components/schemas/TriggerPublishDay'
+        - $ref: '#/components/schemas/TriggerReport'
+      discriminator:
+        propertyName: type
+    # Shared
+    PublishDayStarted:
+      type: object
+      required: [type, timestamp]
+      properties:
+        type:
+          const: publishDayStarted
+        timestamp:
+          type: string
+          format: date-time
+    PublishDayCompleted:
+      type: object
+      required: [type, timestamp, success]
+      properties:
+        type:
+          const: publishDayCompleted
+        timestamp:
+          type: string
+          format: date-time
+        success:
+          type: boolean
+    PublishDayFailed:
+      type: object
+      required: [type, timestamp, error]
+      properties:
+        type:
+          const: publishDayFailed
+        timestamp:
+          type: string
+          format: date-time
+        error:
+          type: string
+    ReportStarted:
+      type: object
+      required: [type, timestamp]
+      properties:
+        type:
+          const: reportStarted
+        timestamp:
+          type: string
+          format: date-time
+    ReportCompleted:
+      type: object
+      required: [type, timestamp, success]
+      properties:
+        type:
+          const: reportCompleted
+        timestamp:
+          type: string
+          format: date-time
+        success:
+          type: boolean
+    ReportFailed:
+      type: object
+      required: [type, timestamp, error]
+      properties:
+        type:
+          const: reportFailed
+        timestamp:
+          type: string
+          format: date-time
+        error:
+          type: string
+    Error:
+      type: object
+      required: [type, message]
+      properties:
+        type:
+          const: error
+        message:
+          type: string
+    TriggerPublishDay:
+      type: object
+      required: [type]
+      properties:
+        type:
+          const: triggerPublishDay
+    TriggerReport:
+      type: object
+      required: [type]
+      properties:
+        type:
+          const: triggerReport

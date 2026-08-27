@@ -1,0 +1,64 @@
+asyncapi: 3.0.0
+info:
+  title: Instagram Growth Engine Workflow Events
+  version: 1.0.0
+  description: |
+    Events emitted by the Instagram growth engine automation scripts.
+    Includes start and completion signals for the daily publishing job
+    and the weekly insights report.
+servers:
+  local:
+    host: 127.0.0.1:8000
+    protocol: ws
+    pathname: /ws
+channels:
+  events:
+    address: /events
+    messages:
+      # Messages sent from the orchestrator (server) to listeners (clients)
+      OrchestratorEvent:
+        $ref: '#/components/messages/OrchestratorEvent'
+      # Messages sent from clients (scripts) to the orchestrator
+      OrchestratorCommand:
+        $ref: '#/components/messages/OrchestratorCommand'
+components:
+  messages:
+    OrchestratorEvent:
+      description: Event broadcast by the orchestrator to interested listeners
+      payload:
+        $ref: '#/components/schemas/OrchestratorEvent'
+    OrchestratorCommand:
+      description: Command sent by a script to the orchestrator to signal an occurrence
+      payload:
+        $ref: '#/components/schemas/OrchestratorCommand'
+  schemas:
+    OrchestratorEvent:
+      type: object
+      required: [type, timestamp, payload]
+      properties:
+        type:
+          type: string
+          description: Discriminator for the event type
+          enum: [publish_started, publish_completed, report_started, report_completed]
+        timestamp:
+          type: string
+          format: date-time
+          description: ISO 8601 timestamp when the event occurred
+        payload:
+          type: object
+          description: Additional data specific to the event type
+          # We'll keep it open for simplicity; could be refined per event
+    OrchestratorCommand:
+      type: object
+      required: [type, timestamp, payload]
+      properties:
+        type:
+          type: string
+          description: Must match one of the event types
+          enum: [publish_started, publish_completed, report_started, report_completed]
+        timestamp:
+          type: string
+          format: date-time
+        payload:
+          type: object
+          description: Arbitrary payload
