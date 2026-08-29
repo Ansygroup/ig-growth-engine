@@ -26,7 +26,7 @@ function git(args, opts = {}) {
     cwd: root,
     encoding: 'utf8',
     timeout: TIMEOUT_MS,
-    env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+    env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GCM_TERMINAL_PROMPT: '0' },
     ...opts,
   });
 }
@@ -40,7 +40,7 @@ if (existsSync(envPath)) {
     const r = git(['-c', 'user.email=ansy0@ansygroup.com', '-c', 'user.name=ansy0', 'commit', '-q', '-m', 'chore: auto-complete pending work']);
     if (r.error) { log(`⚠ links commit failed: ${r.error.message}`); }
     else {
-      const r2 = spawnSync('node', ['scripts/gen-stripe-links.mjs'], { cwd: root, stdio: 'inherit', timeout: TIMEOUT_MS, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } });
+      const r2 = spawnSync('node', ['scripts/gen-stripe-links.mjs'], { cwd: root, stdio: 'inherit', timeout: TIMEOUT_MS, env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GCM_TERMINAL_PROMPT: '0' } });
       log(r2.error ? `⚠ links failed: ${r2.error.message}` : '✅ links done');
     }
   }
