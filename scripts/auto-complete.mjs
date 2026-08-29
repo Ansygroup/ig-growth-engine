@@ -26,7 +26,7 @@ function git(args, opts = {}) {
     cwd: root,
     encoding: 'utf8',
     timeout: TIMEOUT_MS,
-    env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GCM_TERMINAL_PROMPT: '0' },
+    env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GCM_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never', GIT_PAGER: 'cat' },
     ...opts,
   });
 }
