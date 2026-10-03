@@ -18,6 +18,7 @@ const root = resolve(__dirname, '..');
 const envPath = resolve(root, '.env');
 const TIMEOUT_MS = 90_000;
 
+function firstLine(s){ return String(s).split(String.fromCharCode(10))[0]; }
 function log(m) { console.log(`[auto ${new Date().toISOString()}] ${m}`); }
 
 // Spawn helper: never prompt, always time-out so unattended runs can't hang.
@@ -54,10 +55,30 @@ try {
     git(['-c', 'user.email=ansy0@ansygroup.com', '-c', 'user.name=ansy0', 'commit', '-q', '-m', 'chore: auto-complete pending work']);
   }
   const b = git(['branch', '--show-current']).stdout.trim();
-  const r = git(['push', 'origin', b], { stdio: ['ignore', 'inherit', 'inherit'] });
-  if (r.error) throw r.error;
-  if (typeof r.status === 'number' && r.status !== 0) throw new Error(`push exited ${r.status}`);
-  log('✅ pushed');
+  // Retry transient network failures (GitHub 443 connect timeouts are common here).
+  // Only network-level errors are retried; auth failures fail fast.
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const ATTEMPTS = 3;
+  let lastErr;
+  for (let i = 1; i <= ATTEMPTS; i++) {
+    const r = git(['push', 'origin', b], { stdio: ['ignore', 'inherit', 'inherit'] });
+    const out = (r.stderr || '') + (r.stdout || '');
+    if (r.error) lastErr = r.error;
+    else if (typeof r.status === 'number' && r.status !== 0) lastErr = new Error(`push exited ${r.status}`);
+    else { log('✅ pushed'); lastErr = null; break; }
+
+    const msg = String(lastErr.message || lastErr);
+    const authFail = /Authentication failed|could not read Username|could not read Password|403|Invalid credentials/i.test(out + msg);
+    if (authFail) { log(`⚠ auth rejected — not retrying`); throw lastErr; }
+    if (i < ATTEMPTS) {
+      const wait = 5000 * i;
+      log("⚠ push attempt " + i + "/" + ATTEMPTS + " failed: " + firstLine(msg) + " — retrying in " + (wait/1000) + "s");
+      await sleep(wait);
+    } else {
+      log(`⚠ push failed after ${ATTEMPTS} attempts — skipping`);
+    }
+  }
+  if (lastErr) throw lastErr;
 } catch (e) {
   log(`⚠ push skipped: ${String(e.message || e).split('\n')[0]}`);
 }
