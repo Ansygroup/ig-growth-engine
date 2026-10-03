@@ -61,15 +61,22 @@ try {
   const ATTEMPTS = 3;
   let lastErr;
   for (let i = 1; i <= ATTEMPTS; i++) {
-    const r = git(['push', 'origin', b], { stdio: ['ignore', 'inherit', 'inherit'] });
+    // stdout inherits (progress stays visible); stderr is PIPED so the failure
+    // classifier below can actually read the reason (inherit => r.stderr === null).
+    const r = git(['push', 'origin', b], { stdio: ['ignore', 'inherit', 'pipe'] });
     const out = (r.stderr || '') + (r.stdout || '');
     if (r.error) lastErr = r.error;
     else if (typeof r.status === 'number' && r.status !== 0) lastErr = new Error(`push exited ${r.status}`);
     else { log('✅ pushed'); lastErr = null; break; }
 
+    if (r.stderr) process.stderr.write(r.stderr);
+
     const msg = String(lastErr.message || lastErr);
-    const authFail = /Authentication failed|could not read Username|could not read Password|403|Invalid credentials/i.test(out + msg);
-    if (authFail) { log(`⚠ auth rejected — not retrying`); throw lastErr; }
+    // Permanent (non-transient) failures: retrying these is pure waste.
+    // Note: 404 "Repository not found" is permanent here (bad remote / no access),
+    // not an auth-window condition — so it must NOT trigger the retry ladder.
+    const permFail = /Authentication failed|could not read Username|could not read Password|Repository not found|403 Forbidden|Invalid credentials|permission denied/i.test(out + msg);
+    if (permFail) { log("⚠ permanent failure (auth/access) — not retrying: " + firstLine(msg)); throw lastErr; }
     if (i < ATTEMPTS) {
       const wait = 5000 * i;
       log("⚠ push attempt " + i + "/" + ATTEMPTS + " failed: " + firstLine(msg) + " — retrying in " + (wait/1000) + "s");
