@@ -3,7 +3,7 @@
 Usage: report_insights.py
 Generates a weekly summary of performance and posts to Instagram.
 """
-import os, sys, json, time, subprocess, datetime as dt
+import os, sys, json, re, time, subprocess, datetime as dt
 
 # Orchestration integration
 try:
@@ -20,8 +20,12 @@ VENV = r"C:\\Users\\ansy0\\AppData\\Local\\hermes\\hermes-agent\\venv\\Scripts\\
 
 # Load environment variables (for COMPOSIO_API_KEY, etc.)
 def _load_env():
-    env_path = os.path.join(_BASE, ".env")
-    if os.path.exists(env_path):
+    # Project-local .env takes precedence; fall back to ~/.env.
+    for env_path in (os.path.join(_BASE, ".env"),
+                     os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"),
+                     os.path.join(_BASE, "ig-growth-engine", ".env")):
+        if not os.path.exists(env_path):
+            continue
         for line in open(env_path, encoding="utf-8"):
             line = line.strip()
             if line and not line.startswith("#") and "=" in line:
@@ -98,6 +102,8 @@ print("MEDIA_JSON:" + json.dumps(out))
         "reach": total_eng,
         "engagement_rate": avg_eng,
         "top_post": top.get("caption") or "—",
+        # followers_gained needs a real source; default to 0 rather than KeyError.
+        "followers_gained": int(os.environ.get("IG_FOLLOWERS_GAINED", "0")),
     }
 
 def main():
