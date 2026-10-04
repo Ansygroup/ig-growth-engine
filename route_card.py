@@ -21,7 +21,15 @@ import os, sys, json, subprocess, argparse
 
 _HOME = os.path.expanduser("~")                       # C:\Users\ansy0
 _PRINCIPLES = os.path.join(_HOME, "leadership_principles.json")
-_ROUTER = r"C:\Users\ansy0\repos\unified-agent\hermes_unified_agent.py"
+# The router repo MOVED out of ~/repos (which no longer exists) into the
+# ZCodeProject projects tree. Resolve by candidate instead of a dead literal
+# so a future move doesn't silently break routing again.
+_ROUTER_CANDIDATES = (
+    r"C:\Users\ansy0\repos\unified-agent\hermes_unified_agent.py",
+    r"C:\Users\ansy0\ZCodeProject\projects\repos\unified-agent\hermes_unified_agent.py",
+)
+_ROUTER = next((p for p in _ROUTER_CANDIDATES if os.path.isfile(p)),
+               _ROUTER_CANDIDATES[0])
 _ROUTE_OUT = os.path.join(_HOME, "card_route.json")
 
 def load_principle(idx=None):
